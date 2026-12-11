@@ -9,15 +9,15 @@ dos requerimientos no se pisen.
 | etapa | estado |
 |---|---|
 | 1 · Worktree con sha y candado por recurso | **completa** |
-| 2 · Entorno por stack (Docker por etapas, cachés) | no empezada |
+| 2 · Entorno por stack (imagen por perfil, cachés) | en curso · ver `orden-2.md` |
 | 3 · Servicios (Compose por taller, Testcontainers) | no empezada |
 | 4 · Integración (push al repo del ecosistema) | no empezada |
 | 5 · Topes (máximo de talleres, apagado) | no empezada |
 
 La hoja de ruta completa está en [`.meso/completar/HOJA-DE-RUTA.md`](.meso/completar/HOJA-DE-RUTA.md).
-El kit viejo de `.meso/autoconstruccion/` describía otro diseño (un contenedor por orden con el
-agente adentro); esta etapa sigue la hoja de ruta, que es posterior. La diferencia queda anotada
-como pregunta abierta ahí.
+El kit viejo de `.meso/autoconstruccion/` quedó **marcado como reemplazado**: la definición
+vigente es «**el taller fabrica entornos, no código**» (imágenes por perfil con el worktree
+montado; sin agentes adentro, sin push por orden). Lo que sigue se pide en `orden-2.md`.
 
 ## Instalación y verificación
 

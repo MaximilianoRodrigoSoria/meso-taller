@@ -71,3 +71,9 @@ el taller del registro. Errores: `no_existe`, `taller_sucio`, `git_fallo`.
 
 Sólo worktrees: crear, listar, estado y cerrar. No hay contenedores, entornos por stack,
 servicios ni push. `network` queda en `false`: nada de esto sale a la red.
+
+## Qué administra
+
+No modifica el código del repo ajeno: **administra su worktree y su rama**. Crea
+`taller/<requerimiento>` en el sha pedido, con el candado por recurso, y la deja lista para
+integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.

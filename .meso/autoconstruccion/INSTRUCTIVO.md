@@ -5,6 +5,16 @@
 >
 > Versión 1 · 2026-12-10 · contrato del núcleo resumido desde `fbc09ff`.
 
+
+> **REEMPLAZADO (2026-12-11).** Este instructivo describía un **contenedor por orden con el
+> agente adentro** y las operaciones `fabricar`, `estado`, `artefactos` y `publicar`. La
+> definición vigente está en `.meso/completar/HOJA-DE-RUTA.md` y en `docs/contrato-taller.md`:
+> **el taller fabrica entornos, no código**. Una imagen por perfil de herramientas (java17,
+> java21, node20) con el worktree montado y las cachés en volúmenes con nombre; no corre agentes
+> y no pushea por orden. Lo que sigue de cada etapa se pide en
+> `.meso/autoconstruccion/orden-2.md` y siguientes. Este archivo queda sólo como historia del
+> diseño del 10/12.
+
 ## 1. Propósito
 
 Fabricar `meso-taller`: **entornos efímeros de fabricación**. Por cada orden, un contenedor limpio que se comporta como un checkout local: clona el repo de la orden en el sha base, en una rama `fabrica/<tarea>-<n>`; corre el agente con la orden y solo las credenciales que necesita; corre las pruebas; deja reporte y diff como artefactos y, **solo con dictamen aprobado**, pushea la rama al repo que corresponde. Después el contenedor se destruye. En local con Docker; en AWS con CodeBuild o ECS Fargate y secretos en Secrets Manager. Cada orden en su clon elimina la carrera del publicador y los temporales imborrables del sandbox de Windows.
