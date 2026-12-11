@@ -6,3 +6,8 @@ __pycache__/
 *.meso
 .env
 .env.*
+
+# la hoja, el kit y las ordenes son documentacion del proyecto
+!/.meso/
+!/.meso/completar/
+!/.meso/autoconstruccion/
