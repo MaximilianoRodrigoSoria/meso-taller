@@ -149,7 +149,8 @@ def espejo(entorno: dict | None = None) -> dict:
     return salida
 
 
-def comandos(perfil: str, worktree: Path | str, espejo_config: dict | None = None) -> list[list[str]]:
+def comandos(perfil: str, worktree: Path | str, espejo_config: dict | None = None,
+             wrapper: bool = True) -> list[list[str]]:
     """Los comandos de Docker para compilar y probar; el único ejecutable es `docker`."""
     definicion = PERFILES.get(perfil)
     if definicion is None:
@@ -161,15 +162,19 @@ def comandos(perfil: str, worktree: Path | str, espejo_config: dict | None = Non
         base += ["-v", f"{volumen}:{punto}"]
     for nombre in sorted((espejo_config or {})):
         base += ["-e", f"{nombre}={espejo_config[nombre]}"]
-    return [base + [definicion["imagen"], *definicion["comandos"]]]
+    ejecucion = list(definicion["comandos"])
+    if perfil.startswith("java") and not wrapper:
+        ejecucion = ["gradle", *ejecucion[1:]]
+    return [base + [definicion["imagen"], *ejecucion]]
 
 
 def plan(repo: Path | str, worktree: Path | str, entorno: dict | None = None) -> dict:
     """Lo que el taller necesita para compilar y probar: detección, validación y comandos."""
     detectado = detectar(repo)
     validar_gradlew(repo)
-    comandos_armados = comandos(detectado["perfil"], worktree, espejo(entorno))
-    return {"detectado": detectado, "comandos": comandos_armados,
+    wrapper = (Path(repo) / "gradlew").is_file()
+    comandos_armados = comandos(detectado["perfil"], worktree, espejo(entorno), wrapper)
+    return {"detectado": detectado, "comandos": comandos_armados, "wrapper": wrapper,
             "solo_docker": all(orden[0] == "docker" for orden in comandos_armados)}
 
 

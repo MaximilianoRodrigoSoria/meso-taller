@@ -10,7 +10,7 @@ dos requerimientos no se pisen.
 |---|---|
 | 1 · Worktree con sha y candado por recurso | **completa** |
 | 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · falta repo real |
-| 3 · Servicios (Compose por taller, Testcontainers) | no empezada |
+| 3 · Servicios (Compose por taller, Testcontainers) | **completa (base)** |
 | 4 · Integración (push al repo del ecosistema) | no empezada |
 | 5 · Topes (máximo de talleres, apagado) | no empezada |
 

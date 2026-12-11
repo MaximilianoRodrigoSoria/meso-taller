@@ -37,7 +37,10 @@ del ecosistema y pushear desde ahí.
    probar un proyecto Gradle de un repo real: eso llega con la etapa 3.
 3. **Servicios:** Compose por taller con base de datos y broker con datos de semilla; Testcontainers
    cuando el proyecto ya lo usa. Prueba: un test de integración contra la base del taller.
-   **Pendiente.**
+   **HECHA (base)** · Compose por requerimiento con puertos deterministas, volumen y salud;
+   socket de Docker para Testcontainers; prueba real contra Postgres (`test_servicios_docker.py`) y
+   recorrido completo sobre un proyecto Gradle de ejemplo (`test_recorrido_gradle.py`, marcado como
+   necesita red). Falta probarlo con un repo real que traiga su wrapper y sus servicios.
 4. **Integración:** la rama del taller vuelve al repo del ecosistema y se pushea desde ahí, por el
    publicador. Prueba: el commit llega a la rama esperada con su sha. **Pendiente.**
 5. **Topes:** máximo de talleres activos y apagado al terminar. Prueba: el tercer taller espera si
