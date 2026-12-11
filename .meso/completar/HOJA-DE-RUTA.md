@@ -41,8 +41,11 @@ del ecosistema y pushear desde ahí.
    socket de Docker para Testcontainers; prueba real contra Postgres (`test_servicios_docker.py`) y
    recorrido completo sobre un proyecto Gradle de ejemplo (`test_recorrido_gradle.py`, marcado como
    necesita red). Falta probarlo con un repo real que traiga su wrapper y sus servicios.
-   **Testcontainers no está demostrado:** falta una corrida real que levante un contenedor
-   desde adentro del taller (el socket y el override están armados, no ejercitados).
+   **Testcontainers DEMOSTRADO** · `tests/ejemplo/java-testcontainers` corre adentro del taller
+   con socket, `TESTCONTAINERS_HOST_OVERRIDE` y `--add-host`, y consulta Postgres; sin el
+   override la prueba falla (el caso negativo demuestra que la variable importa) y al
+   terminar no queda contenedor vivo, Ryuk incluido (`tests/test_testcontainers.py`,
+   `MESO_TALLER_RED=1`).
 4. **Integración:** la rama del taller vuelve al repo del ecosistema y se pushea desde ahí, por el
    publicador. Prueba: el commit llega a la rama esperada con su sha. **HECHA (base)** · la
    operación `entregar` deja la entrega en `entregas/<requerimiento>.json` (repo, rama, sha_base,

@@ -1,0 +1,19 @@
+plugins { id 'java' }
+
+java { sourceCompatibility = JavaVersion.VERSION_17 }
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.testcontainers:testcontainers:1.21.0'
+    testImplementation 'org.testcontainers:postgresql:1.21.0'
+    testImplementation 'org.postgresql:postgresql:42.7.4'
+}
+
+test {
+    useJUnitPlatform()
+    // Docker Desktop 4.101 rechaza la API 1.32 que negocia docker-java: sin esto, Testcontainers
+    // no encuentra el entorno de Docker aunque el socket esté montado.
+    systemProperty 'api.version', '1.44'
+}

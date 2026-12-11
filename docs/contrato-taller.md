@@ -99,7 +99,10 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
   Riesgo declarado: el socket da al taller el poder del usuario que lo corre, aceptable porque
   ejecuta código propio. Además, los contenedores hermanos no son alcanzables por `localhost`
   desde el taller: se pasa `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal` y
-  `--add-host=host.docker.internal:host-gateway`.
+  `--add-host=host.docker.internal:host-gateway`. El JVM que corre Testcontainers necesita
+  `-Dapi.version=1.44`: Docker Desktop 4.101 rechaza la API que negocia docker-java por
+  omisión (400 en `/info`) y Testcontainers no encuentra el entorno aunque el socket esté
+  montado. Está fijado en `tests/ejemplo/java-testcontainers/build.gradle`.
 
 ## Entrega
 
