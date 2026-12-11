@@ -32,7 +32,9 @@ del ecosistema y pushear desde ahí.
 2. **Entorno por stack:** detector (Gradle/Maven, versión de Java, `package.json`) → perfil
    (java17, java21, node20) → Dockerfile por etapas (dependencias, compilación, tests). Cachés en
    volúmenes con nombre. Prueba: un proyecto Java 17 y uno Node compilan y corren tests en una
-   máquina sin Java ni Node. **Pendiente.**
+   máquina sin Java ni Node. **HECHA (base)** · `tests/test_entorno.py` y
+   `tests/test_entorno_docker.py` (imágenes construidas y humo adentro del contenedor). Falta
+   probar un proyecto Gradle de un repo real: eso llega con la etapa 3.
 3. **Servicios:** Compose por taller con base de datos y broker con datos de semilla; Testcontainers
    cuando el proyecto ya lo usa. Prueba: un test de integración contra la base del taller.
    **Pendiente.**
