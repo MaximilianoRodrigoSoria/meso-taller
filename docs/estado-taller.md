@@ -49,3 +49,6 @@ contrato dice **qué se puede llamar**, esto dice **qué hay detrás**.
 
 - `entregas/<requerimiento>.json`: la entrega que lee el publicador (repo, rama,
   sha_base, sha_final, fecha). El taller no pushea.
+
+- El registro ya no se escribe suelto: `crear` y `cerrar` toman
+  `candados/registro.lock`, así dos altas a la vez no pierden entradas.

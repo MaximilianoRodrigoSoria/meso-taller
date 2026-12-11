@@ -19,7 +19,8 @@ import time
 from pathlib import Path
 
 from .candado import VENCE_POR_DEFECTO, candado
-from .topes import espera, liberar, tomar, tope
+from .topes import (activos, anotar_espera, candado_registro, liberar, max_activos,
+                    ocupar, quitar_espera)
 from .errores import ErrorTaller
 
 REQUERIMIENTO = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -150,23 +151,33 @@ def crear(base: str | Path, repo: str | Path, requerimiento: str, *, sha: str | 
     destino = base / req / _nombre_repo(raiz)
     if destino.exists():
         raise ErrorTaller("taller_existente", f"ya existe la carpeta {destino}")
-    tomar(base, req, tope_=tope(), espera_seg=espera())
+    maximo = max_activos()
+    with candado_registro(base, dueno or req):
+        datos = _registro(base)
+        if req in datos["talleres"]:
+            raise ErrorTaller("requerimiento_ocupado", f"ya hay un taller para {req}")
+        en_espera = bool(maximo) and req not in activos(base) and len(activos(base)) >= maximo
+        if en_espera:
+            posicion = anotar_espera(base, req)
+            return {"requerimiento": req, "en_espera": True, "posicion": posicion,
+                    "max_activos": maximo, "activos": activos(base)}
+        ocupar(base, req)
     try:
         with _candado_de(base, req, dueno or req, lock_seg):
-            datos = _registro(base)
-            if req in datos["talleres"]:
-                raise ErrorTaller("requerimiento_ocupado", f"ya hay un taller para {req}")
             with _candado_de(base, _llave_repo(raiz), dueno or req, lock_seg,
                              esperar_seg=ESPERA_REPO):
                 _abrir_worktree(raiz, rama, destino, commit)
             entrada = {"requerimiento": req, "repo": str(raiz), "rama": rama,
                        "sha": commit, "ruta": str(destino), "estado": "listo",
                        "creado_en": time.time()}
-            datos["talleres"][req] = entrada
-            _guardar(base, datos)
+            with candado_registro(base, dueno or req):
+                datos = _registro(base)
+                datos["talleres"][req] = entrada
+                _guardar(base, datos)
     except BaseException:
         liberar(base, req)
         raise
+    quitar_espera(base, req)
     return entrada
 
 
@@ -218,13 +229,30 @@ def cerrar(base: str | Path, requerimiento: str, *, forzar: bool = False,
         _cerrar_worktree(repo, ruta, forzar)
     if borrar_rama and rama_existe(repo, entrada.get("rama", "")):
         _git(repo, "branch", "-D", entrada["rama"])
-    datos["talleres"].pop(req, None)
-    _guardar(base, datos)
+    with candado_registro(base, req):
+        datos = _registro(base)
+        datos["talleres"].pop(req, None)
+        _guardar(base, datos)
     liberar(base, req)
+    quitar_espera(base, req)
+    _apagar_servicios(base, req)
     with contextlib.suppress(OSError):
         (base / req).rmdir()
     return {"requerimiento": req, "ruta": str(ruta), "rama": entrada.get("rama"),
             "cerrado": True, "forzado": bool(forzar)}
+
+
+def _apagar_servicios(base: Path, requerimiento: str) -> None:
+    """Apaga el Compose del taller sin borrar volúmenes: las cachés quedan."""
+    from . import servicios
+
+    archivo = base / requerimiento / "compose.yml"
+    if not archivo.is_file():
+        return
+    import subprocess
+
+    subprocess.run(servicios.comando_apagar(archivo, f"meso-taller-{requerimiento}"),
+                   capture_output=True, check=False)
 
 
 def _cerrar_worktree(repo: Path, ruta: Path, forzar: bool) -> None:

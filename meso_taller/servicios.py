@@ -94,6 +94,11 @@ def compose(requerimiento: str, servicios: list[str] | tuple[str, ...],
     return cabecera + "\nservices:\n" + "\n".join(bloques) + "\nvolumes:\n" + volumenes + "\n"
 
 
+def comando_apagar(archivo: str | Path, proyecto: str) -> list[str]:
+    """`down` SIN `-v`: conserva volúmenes con nombre y cachés del taller."""
+    return ["docker", "compose", "-f", str(archivo), "-p", proyecto, "down"]
+
+
 def comandos(requerimiento: str, servicios: list[str] | tuple[str, ...],
              archivo: str, semilla: str | None = None,
              entorno: dict | None = None) -> dict:

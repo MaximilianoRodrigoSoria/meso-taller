@@ -22,12 +22,11 @@
   "entorno": [
     "MESO_HOME",
     "MESO_TALLER_BASE",
-    "MESO_TALLER_ESPERA_SEG",
     "MESO_TALLER_LOCK_SEG",
+    "MESO_TALLER_MAX_ACTIVOS",
     "MESO_TALLER_MIRROR_MAVEN",
     "MESO_TALLER_MIRROR_NPM",
-    "MESO_TALLER_RAMA",
-    "MESO_TALLER_TOPE"
+    "MESO_TALLER_RAMA"
   ],
   "salud": { "operacion": "salud", "esperado": { "ok": true } },
   "capacidades": [

@@ -115,8 +115,12 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
 
 ## Topes
 
-- `MESO_TALLER_TOPE`: máximo de talleres activos (por omisión 4; `0` es sin tope).
-- `MESO_TALLER_ESPERA_SEG`: cuánto espera un alta si el tope está lleno (por omisión 0).
-  Si vence, error `tope_alcanzado` con la cantidad de activos; no se encola en silencio.
-- Cada taller activo ocupa un lugar en `<base>/lugares/<requerimiento>.lugar`; `cerrar` lo libera.
-- `cerrar-todos` apaga lo que quedó abierto y libera los lugares (el apagado al terminar).
+- `MESO_TALLER_MAX_ACTIVOS`: máximo de talleres activos (por omisión 2; `0` es sin tope).
+- Si el tope está lleno, `crear` **no se bloquea**: devuelve `en_espera` con su `posicion` en la
+  fila (`<base>/espera.json`) y no crea nada. Al cerrar uno, el siguiente alta entra.
+- Cada taller activo ocupa `<base>/lugares/<requerimiento>.lugar`; `cerrar` lo libera.
+- `cerrar` apaga los servicios del taller con `docker compose ... down` **sin `-v`**: los
+  volúmenes con nombre y las cachés se conservan.
+- El registro `talleres.json` se lee y escribe bajo `<base>/candados/registro.lock`: dos altas
+  simultáneas no se pisan.
+- `cerrar-todos` apaga lo que quedó abierto y libera los lugares.
