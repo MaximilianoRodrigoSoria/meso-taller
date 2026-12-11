@@ -14,7 +14,13 @@ import pytest
 
 from meso_taller import servicios
 
-pytestmark = pytest.mark.skipif(shutil.which("docker") is None, reason="sin docker")
+def _hay_docker() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+
+
+pytestmark = pytest.mark.skipif(not _hay_docker(), reason="sin docker o sin daemon")
 
 REQ = "prueba-integracion"
 PROYECTO = f"meso-taller-{REQ}"

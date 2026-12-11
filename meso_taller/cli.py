@@ -9,10 +9,11 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, entrega, talleres
+from . import __version__, entrega, talleres, topes
 from .errores import ErrorTaller, ErrorUso
 
-OPERACIONES = ("salud", "crear", "listar", "estado", "cerrar", "entregar")
+OPERACIONES = ("salud", "crear", "listar", "estado", "cerrar", "entregar",
+               "cerrar-todos")
 LIMITE_ENTRADA = 256 * 1024
 BANDERAS = (("forzar", False), ("borrar_rama", False))
 
@@ -91,8 +92,14 @@ def op_entregar(datos: dict) -> dict:
     return entrega.entregar(_base(), _texto(datos, "requerimiento"))
 
 
+def op_cerrar_todos(datos: dict) -> dict:
+    return topes.cerrar_todos(_base(), forzar=bool(datos.get("forzar")),
+                              borrar_rama=bool(datos.get("borrar_rama")))
+
+
 HANDLERS = {"salud": op_salud, "crear": op_crear, "listar": op_listar,
-            "estado": op_estado, "cerrar": op_cerrar, "entregar": op_entregar}
+            "estado": op_estado, "cerrar": op_cerrar, "entregar": op_entregar,
+            "cerrar-todos": op_cerrar_todos}
 
 
 def _parser() -> argparse.ArgumentParser:

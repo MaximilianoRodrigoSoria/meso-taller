@@ -12,7 +12,7 @@ dos requerimientos no se pisen.
 | 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · falta repo real |
 | 3 · Servicios (Compose por taller, Testcontainers) | **completa (base)** |
 | 4 · Integración (push al repo del ecosistema) | no empezada |
-| 5 · Topes (máximo de talleres, apagado) | no empezada |
+| 5 · Topes (máximo de talleres, apagado) | **completa** |
 
 La hoja de ruta completa está en [`.meso/completar/HOJA-DE-RUTA.md`](.meso/completar/HOJA-DE-RUTA.md).
 El kit viejo de `.meso/autoconstruccion/` quedó **marcado como reemplazado**: la definición
@@ -39,6 +39,7 @@ CLI con JSON por stdin y stdout: `python taller.py <operacion>`.
 | `estado` | `{requerimiento}` | la fila del taller |
 | `cerrar` | `{requerimiento, forzar?, borrar_rama?}` | saca el worktree (y la rama si se pide) y lo desanota |
 | `entregar` | `{requerimiento}` | deja la rama commiteada y la entrega JSON para el publicador |
+| `cerrar-todos` | `{forzar?, borrar_rama?}` | apaga todos los talleres y libera sus lugares |
 
 Configuración por entorno: `MESO_TALLER_BASE` (por omisión `$MESO_HOME/talleres`),
 `MESO_TALLER_LOCK_SEG` (vencimiento de los candados, 300 s por omisión) y `MESO_TALLER_RAMA`

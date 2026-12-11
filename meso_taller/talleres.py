@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 from .candado import VENCE_POR_DEFECTO, candado
+from .topes import espera, liberar, tomar, tope
 from .errores import ErrorTaller
 
 REQUERIMIENTO = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -149,18 +150,23 @@ def crear(base: str | Path, repo: str | Path, requerimiento: str, *, sha: str | 
     destino = base / req / _nombre_repo(raiz)
     if destino.exists():
         raise ErrorTaller("taller_existente", f"ya existe la carpeta {destino}")
-    with _candado_de(base, req, dueno or req, lock_seg):
-        datos = _registro(base)
-        if req in datos["talleres"]:
-            raise ErrorTaller("requerimiento_ocupado", f"ya hay un taller para {req}")
-        with _candado_de(base, _llave_repo(raiz), dueno or req, lock_seg,
-                         esperar_seg=ESPERA_REPO):
-            _abrir_worktree(raiz, rama, destino, commit)
-        entrada = {"requerimiento": req, "repo": str(raiz), "rama": rama,
-                   "sha": commit, "ruta": str(destino), "estado": "listo",
-                   "creado_en": time.time()}
-        datos["talleres"][req] = entrada
-        _guardar(base, datos)
+    tomar(base, req, tope_=tope(), espera_seg=espera())
+    try:
+        with _candado_de(base, req, dueno or req, lock_seg):
+            datos = _registro(base)
+            if req in datos["talleres"]:
+                raise ErrorTaller("requerimiento_ocupado", f"ya hay un taller para {req}")
+            with _candado_de(base, _llave_repo(raiz), dueno or req, lock_seg,
+                             esperar_seg=ESPERA_REPO):
+                _abrir_worktree(raiz, rama, destino, commit)
+            entrada = {"requerimiento": req, "repo": str(raiz), "rama": rama,
+                       "sha": commit, "ruta": str(destino), "estado": "listo",
+                       "creado_en": time.time()}
+            datos["talleres"][req] = entrada
+            _guardar(base, datos)
+    except BaseException:
+        liberar(base, req)
+        raise
     return entrada
 
 
@@ -214,6 +220,7 @@ def cerrar(base: str | Path, requerimiento: str, *, forzar: bool = False,
         _git(repo, "branch", "-D", entrada["rama"])
     datos["talleres"].pop(req, None)
     _guardar(base, datos)
+    liberar(base, req)
     with contextlib.suppress(OSError):
         (base / req).rmdir()
     return {"requerimiento": req, "ruta": str(ruta), "rama": entrada.get("rama"),
