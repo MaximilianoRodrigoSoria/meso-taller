@@ -1,0 +1,73 @@
+# Contrato · taller (v1 · etapa 1)
+
+CLI de un proceso por operación: `python taller.py <operacion>`, el pedido entra como un
+objeto JSON por stdin y la respuesta sale como un objeto JSON por stdout.
+
+## Sobre de respuesta
+
+Correcta:
+
+```json
+{"ok": true, "api": "taller:crear", "result": {}}
+```
+
+Con error: `{"ok": false, "api": "taller:<op>", "code": "...", "mensaje": "..."}`.
+Códigos de salida: `0` ok · `1` error de negocio · `2` uso inválido. Ningún error lleva
+traceback.
+
+## Operaciones
+
+### `crear`
+
+```json
+{"repo": "C:\\repos\\mi-api", "requerimiento": "api-123", "sha": "a1b2c3d",
+ "rama_base": "main", "rama": "taller/api-123"}
+```
+
+- `repo` es obligatorio y tiene que ser un repositorio git. Se resuelve a su raíz.
+- `requerimiento` es obligatorio: minúsculas, números y guiones; empieza con letra.
+- `sha` es opcional; sin él se usa `rama_base` y, sin esta, `HEAD`. Se guarda el sha
+  **completo** del commit.
+- `rama` es opcional; por omisión `taller/<requerimiento>`. Una rama que ya existe no se
+  reutiliza.
+
+Devuelve la fila del taller: `requerimiento`, `repo`, `rama`, `sha`, `ruta`, `estado`
+(`listo`) y `creado_en`.
+
+Errores: `requerimiento_invalido`, `repo_no_existe`, `sha_no_existe`, `rama_existente`,
+`taller_existente`, `requerimiento_ocupado`, `recurso_ocupado`, `git_fallo`.
+
+### `listar`
+
+Entrada `{}`. Devuelve `{"talleres": [fila, ...]}` ordenado por requerimiento; cada fila
+trae `existe` (si la carpeta del worktree sigue ahí).
+
+### `estado`
+
+Entrada `{"requerimiento": "api-123"}`. Devuelve la fila con `existe`. Si no hay taller:
+`no_existe`.
+
+### `cerrar`
+
+```json
+{"requerimiento": "api-123", "forzar": false, "borrar_rama": false}
+```
+
+Saca el worktree con `git worktree remove`; si la carpeta tiene cambios sin commitear y no
+se pide `forzar`, falla con `taller_sucio`. Con `borrar_rama` borra la rama local. Desanota
+el taller del registro. Errores: `no_existe`, `taller_sucio`, `git_fallo`.
+
+## Datos
+
+- Base: `MESO_TALLER_BASE` o `$MESO_HOME/talleres`. Ahí viven `<requerimiento>/<repo>/`
+  (el worktree), `talleres.json` (el registro) y `candados/`.
+- Registro: `{"version": 1, "talleres": {"<req>": {...}}}` escrito con temporal y
+  reemplazo. No guarda credenciales ni secretos.
+- Candados: un archivo por requerimiento y otro por repo. El primero vence con
+  `MESO_TALLER_LOCK_SEG` (300 s); el del repo se espera hasta 30 s para serializar los
+  `git worktree add/remove`.
+
+## Alcance de la etapa 1
+
+Sólo worktrees: crear, listar, estado y cerrar. No hay contenedores, entornos por stack,
+servicios ni push. `network` queda en `false`: nada de esto sale a la red.

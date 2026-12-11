@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "meso-taller"
+version = "0.1.0"
+description = "Taller: entornos efímeros de fabricación con un worktree por requerimiento"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["meso_taller"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["F", "E", "C901", "PLR0915", "S110", "BLE001"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15

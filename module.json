@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "taller",
+  "name": "Taller",
+  "version": "0.1.0",
+  "description": "Entornos efímeros de fabricación: un worktree por requerimiento y repo, con candado por recurso.",
+  "compatibility": {
+    "meso_core": ">=0.1.0",
+    "module_api": 1,
+    "core_apis": ["eventos-emitir@1"]
+  },
+  "components": [
+    {
+      "kind": "cli",
+      "id": "taller",
+      "descripcion": "crear · listar · estado · cerrar, con JSON por stdio.",
+      "entrada": { "comando": "python", "args": ["taller.py"] }
+    }
+  ],
+  "permissions": { "network": false, "filesystem": true },
+  "install": { "runtime": "python>=3.12" },
+  "entorno": [
+    "MESO_HOME",
+    "MESO_TALLER_BASE",
+    "MESO_TALLER_LOCK_SEG",
+    "MESO_TALLER_RAMA"
+  ],
+  "salud": { "operacion": "salud", "esperado": { "ok": true } },
+  "capacidades": [
+    { "verbo": "taller:crear", "entrada": "pedido", "salida": "taller" },
+    { "verbo": "taller:listar", "entrada": "nada", "salida": "talleres" },
+    { "verbo": "taller:cerrar", "entrada": "requerimiento", "salida": "cierre" }
+  ]
+}
