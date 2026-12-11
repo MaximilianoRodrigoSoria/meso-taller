@@ -100,3 +100,15 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
   ejecuta código propio. Además, los contenedores hermanos no son alcanzables por `localhost`
   desde el taller: se pasa `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal` y
   `--add-host=host.docker.internal:host-gateway`.
+
+## Entrega
+
+`entregar` recibe `{requerimiento}` y deja la rama lista para el publicador:
+
+- Verifica que el worktree no tenga cambios sin commitear; si los tiene, error
+  `cambios_sin_commitear` con la lista de archivos y **no escribe nada**.
+- Devuelve `entrega`: `{requerimiento, repo, rama, sha_base, sha_final, fecha, archivo}`,
+  donde `sha_base` es el commit con el que nació el taller y `sha_final` el HEAD del worktree.
+- Escribe la entrega en `<base>/entregas/<requerimiento>.json` (escritura atómica).
+- **El taller no pushea y no recibe credenciales**: el push lo hace el publicador desde el repo
+  del ecosistema, como el resto de lo que se publica.

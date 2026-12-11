@@ -46,3 +46,6 @@ contrato dice **qué se puede llamar**, esto dice **qué hay detrás**.
   mover el registro a un almacén con CAS o candado propio.
 - La rama queda en el repo del ecosistema después del cierre salvo que se pida `borrar_rama`;
   es a propósito (el publicador la puede necesitar), pero hay que saberlo.
+
+- `entregas/<requerimiento>.json`: la entrega que lee el publicador (repo, rama,
+  sha_base, sha_final, fecha). El taller no pushea.

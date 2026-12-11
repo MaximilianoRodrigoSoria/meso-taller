@@ -38,6 +38,7 @@ CLI con JSON por stdin y stdout: `python taller.py <operacion>`.
 | `listar` | `{}` | los talleres anotados, con si la carpeta sigue existiendo |
 | `estado` | `{requerimiento}` | la fila del taller |
 | `cerrar` | `{requerimiento, forzar?, borrar_rama?}` | saca el worktree (y la rama si se pide) y lo desanota |
+| `entregar` | `{requerimiento}` | deja la rama commiteada y la entrega JSON para el publicador |
 
 Configuración por entorno: `MESO_TALLER_BASE` (por omisión `$MESO_HOME/talleres`),
 `MESO_TALLER_LOCK_SEG` (vencimiento de los candados, 300 s por omisión) y `MESO_TALLER_RAMA`

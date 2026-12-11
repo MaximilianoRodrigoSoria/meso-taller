@@ -44,7 +44,10 @@ del ecosistema y pushear desde ahí.
    **Testcontainers no está demostrado:** falta una corrida real que levante un contenedor
    desde adentro del taller (el socket y el override están armados, no ejercitados).
 4. **Integración:** la rama del taller vuelve al repo del ecosistema y se pushea desde ahí, por el
-   publicador. Prueba: el commit llega a la rama esperada con su sha. **Pendiente.**
+   publicador. Prueba: el commit llega a la rama esperada con su sha. **HECHA (base)** · la
+   operación `entregar` deja la entrega en `entregas/<requerimiento>.json` (repo, rama, sha_base,
+   sha_final, fecha); el taller no pushea. Probado con un remoto bare local y un publicador de
+   prueba en `tests/publicador_falso.py`.
 5. **Topes:** máximo de talleres activos y apagado al terminar. Prueba: el tercer taller espera si
    el tope es dos. **Pendiente.**
 
@@ -67,3 +70,9 @@ La etapa 1 no necesita Docker: sólo git.
 3. **Referencias faltantes.** La hoja cita `diseno-transporte-y-taller-2026-12-10.md` y la idea
    `taller-por-proyecto`, que no están en este repo ni en el ecosistema. Sin ellos, la etapa 2 se
    diseña desde cero.
+
+## Sin resolver
+
+- **El publicador de mesopotamia no lee la entrega.** Hoy no tiene un paso que consuma
+  `<base>/entregas/<requerimiento>.json`; adaptarlo para que pushee la rama (y avise del recibo)
+  es otra orden. El taller ya deja todo lo que hace falta.
