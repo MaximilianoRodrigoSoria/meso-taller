@@ -92,9 +92,11 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
   el repositorio público.
 - **Testcontainers (etapa 3) · decidido: socket de la máquina.** El taller corre con el socket
   de Docker montado (`-v /var/run/docker.sock:/var/run/docker.sock`) para que Testcontainers
-  arranque contenedores hermanos; en Windows con Docker Desktop es el pipe nombrado, y la ruta
-  se toma de `MESO_TALLER_DOCKER_SOCKET` (por omisión, la de Linux). Se descarta Docker-in-Docker:
-  exige un contenedor con privilegios y no lo necesitamos. Casos que esto habilita y riesgos
-  conocidos: el grupo `docker` tiene que existir en la imagen (por eso se construye con él), y el
-  socket da al taller el mismo poder que al usuario que lo corre, que es aceptable porque corre
-  código propio.
+  arranque contenedores hermanos. En Docker Desktop, un contenedor Linux monta el socket como en
+  Linux (`/var/run/docker.sock`); el pipe `\\.\pipe\docker_engine` es del cliente de Windows y
+  **no se monta**. `MESO_TALLER_DOCKER_SOCKET` queda para casos raros (otro host, un socket
+  remoto), con esa advertencia. Se descarta Docker-in-Docker: exige privilegios y no hace falta.
+  Riesgo declarado: el socket da al taller el poder del usuario que lo corre, aceptable porque
+  ejecuta código propio. Además, los contenedores hermanos no son alcanzables por `localhost`
+  desde el taller: se pasa `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal` y
+  `--add-host=host.docker.internal:host-gateway`.

@@ -41,6 +41,8 @@ del ecosistema y pushear desde ahí.
    socket de Docker para Testcontainers; prueba real contra Postgres (`test_servicios_docker.py`) y
    recorrido completo sobre un proyecto Gradle de ejemplo (`test_recorrido_gradle.py`, marcado como
    necesita red). Falta probarlo con un repo real que traiga su wrapper y sus servicios.
+   **Testcontainers no está demostrado:** falta una corrida real que levante un contenedor
+   desde adentro del taller (el socket y el override están armados, no ejercitados).
 4. **Integración:** la rama del taller vuelve al repo del ecosistema y se pushea desde ahí, por el
    publicador. Prueba: el commit llega a la rama esperada con su sha. **Pendiente.**
 5. **Topes:** máximo de talleres activos y apagado al terminar. Prueba: el tercer taller espera si

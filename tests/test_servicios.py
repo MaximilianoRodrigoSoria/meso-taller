@@ -55,10 +55,17 @@ def test_solo_docker_en_los_comandos():
 def test_testcontainers_usa_el_socket(monkeypatch):
     monkeypatch.setenv("MESO_TALLER_DOCKER_SOCKET", "/run/docker.sock")
     armados = servicios.comandos("req-1", ["postgres"], "compose.yml")
-    assert armados["testcontainers"] == ["-v", "/run/docker.sock:/var/run/docker.sock"]
+    assert armados["testcontainers"][:2] == ["-v", "/run/docker.sock:/var/run/docker.sock"]
 
 
 def test_la_salud_de_rabbitmq_es_la_suya():
     texto = servicios.compose("req-4", ["rabbitmq"])
     assert "rabbitmq:3-management-alpine" in texto
     assert "rabbitmq-diagnostics" in texto
+
+def test_testcontainers_ve_a_los_hermanos_por_host_docker_internal(monkeypatch):
+    monkeypatch.delenv("MESO_TALLER_DOCKER_SOCKET", raising=False)
+    armados = servicios.comandos("req-1", ["postgres"], "compose.yml")
+    assert "-e" in armados["testcontainers"]
+    assert "TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal" in armados["testcontainers"]
+    assert "--add-host=host.docker.internal:host-gateway" in armados["testcontainers"]

@@ -105,4 +105,6 @@ def comandos(requerimiento: str, servicios: list[str] | tuple[str, ...],
                          "up", "-d"],
             "apagar": ["docker", "compose", "-f", archivo, "-p", f"meso-taller-{requerimiento}",
                        "down", "-v"],
-            "testcontainers": ["-v", f"{socket_docker()}:/var/run/docker.sock"]}
+            "testcontainers": ["-v", f"{socket_docker()}:/var/run/docker.sock",
+                              "-e", "TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal",
+                              "--add-host=host.docker.internal:host-gateway"]}
