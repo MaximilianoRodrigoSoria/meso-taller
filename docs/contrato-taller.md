@@ -90,6 +90,11 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
   CRLF se detecta y se rechaza con `gradlew_crlf` (adentro del contenedor falla con `/bin/sh^M`).
 - **Espejos configurables.** `MESO_TALLER_MIRROR_MAVEN` y `MESO_TALLER_MIRROR_NPM`; sin variable,
   el repositorio público.
-- **Testcontainers (etapa 3).** Va a necesitar acceso a Docker desde adentro del contenedor
-  (socket montado o Docker-in-Docker). Se declara acá para no rehacer la etapa 2; se construye en
-  la etapa 3.
+- **Testcontainers (etapa 3) · decidido: socket de la máquina.** El taller corre con el socket
+  de Docker montado (`-v /var/run/docker.sock:/var/run/docker.sock`) para que Testcontainers
+  arranque contenedores hermanos; en Windows con Docker Desktop es el pipe nombrado, y la ruta
+  se toma de `MESO_TALLER_DOCKER_SOCKET` (por omisión, la de Linux). Se descarta Docker-in-Docker:
+  exige un contenedor con privilegios y no lo necesitamos. Casos que esto habilita y riesgos
+  conocidos: el grupo `docker` tiene que existir en la imagen (por eso se construye con él), y el
+  socket da al taller el mismo poder que al usuario que lo corre, que es aceptable porque corre
+  código propio.

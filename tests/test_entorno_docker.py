@@ -60,7 +60,6 @@ def test_la_marca_del_perfil_viene_de_la_imagen(tmp_path):
 def test_el_unico_programa_invocado_es_docker(tmp_path):
     armados = entorno.comandos("java17", tmp_path)
     assert {orden[0] for orden in armados} == {"docker"}
-    assert shutil.which("java") is not None or shutil.which("java") is None  # el host no decide
 
 
 def test_la_imagen_no_trae_el_codigo_del_repo():
