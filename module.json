@@ -23,6 +23,8 @@
     "MESO_HOME",
     "MESO_TALLER_BASE",
     "MESO_TALLER_LOCK_SEG",
+    "MESO_TALLER_MIRROR_MAVEN",
+    "MESO_TALLER_MIRROR_NPM",
     "MESO_TALLER_RAMA"
   ],
   "salud": { "operacion": "salud", "esperado": { "ok": true } },

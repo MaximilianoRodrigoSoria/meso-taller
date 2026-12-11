@@ -77,3 +77,19 @@ servicios ni push. `network` queda en `false`: nada de esto sale a la red.
 No modifica el código del repo ajeno: **administra su worktree y su rama**. Crea
 `taller/<requerimiento>` en el sha pedido, con el candado por recurso, y la deja lista para
 integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
+
+## Decisiones de la etapa 2
+
+- **Imagen por perfil, no con el código.** `java17`, `java21` y `node20` sirven para cualquier
+  repo: el worktree se monta en `/taller` y las cachés (Gradle, Maven, pnpm) viven en volúmenes
+  con nombre. El Dockerfile por etapas es para empaquetar un entregable, no para el taller.
+- **Detección explícita.** `pom.xml` (`maven.compiler.*`, `java.version`), Gradle (`toolchain`,
+  `sourceCompatibility`), `.nvmrc`, `engines.node` y `packageManager`. Sin dato: error
+  `stack_desconocido`. Nunca una versión por omisión.
+- **`gradlew` del repo.** Se usa el wrapper del repo, no un Gradle de la imagen. Un `gradlew` con
+  CRLF se detecta y se rechaza con `gradlew_crlf` (adentro del contenedor falla con `/bin/sh^M`).
+- **Espejos configurables.** `MESO_TALLER_MIRROR_MAVEN` y `MESO_TALLER_MIRROR_NPM`; sin variable,
+  el repositorio público.
+- **Testcontainers (etapa 3).** Va a necesitar acceso a Docker desde adentro del contenedor
+  (socket montado o Docker-in-Docker). Se declara acá para no rehacer la etapa 2; se construye en
+  la etapa 3.
