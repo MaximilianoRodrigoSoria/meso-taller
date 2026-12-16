@@ -9,9 +9,9 @@ dos requerimientos no se pisen.
 | etapa | estado |
 |---|---|
 | 1 · Worktree con sha y candado por recurso | **completa** |
-| 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · falta repo real |
-| 3 · Servicios (Compose por taller, Testcontainers) | **completa (base)** |
-| 4 · Integración (push al repo del ecosistema) | no empezada |
+| 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · repo real Java pendiente |
+| 3 · Servicios (Compose por taller, Testcontainers) | **completa (base)** · Testcontainers demostrado |
+| 4 · Integración (entrega para el publicador) | **completa (base)** · recorrido real con proyecto Python y Postgres en Docker; Java pendiente |
 | 5 · Topes (máximo de talleres, apagado) | **completa** |
 
 La hoja de ruta completa está en [`.meso/completar/HOJA-DE-RUTA.md`](.meso/completar/HOJA-DE-RUTA.md).
@@ -59,14 +59,18 @@ clon y no hay carrera por los mismos archivos.
 ## Pruebas
 
 ```text
-$ py -3.12 -m pytest -q
-18 passed
+python -m pytest -q
 ```
 
-No salen a la red: los repos de prueba se crean con `git init` en un temporal.
+Las pruebas que necesitan Docker o red se saltean solas con un motivo claro cuando el
+entorno no los tiene. El recorrido real de punta a punta con un proyecto Python y su base
+Postgres en Docker está en `tests/test_repo_real.py` y se habilita con `MESO_TALLER_RED=1`.
+Los repos de prueba que no necesitan red se crean con `git init` en un temporal.
 
 ## Lo que todavía no hace
 
-Entorno por stack (Docker), servicios, integración contra el repo del ecosistema y topes de
-concurrencia: son las etapas 2 a 5 de la hoja de ruta. Tampoco borra las cachés al cerrar
-(no hay cachés todavía).
+- **Probar un repo real Java/Gradle:** queda para después; el primer recorrido real de punta
+  a punta se hizo con un proyecto Python y su base en Docker (etapa 4).
+- **Consumir la entrega desde el publicador del núcleo:** el taller deja
+  `entregas/<requerimiento>.json` y la rama lista; adaptar el publicador es otra orden.
+- **Borrar las cachés al cerrar:** los volúmenes con nombre se conservan a propósito.
