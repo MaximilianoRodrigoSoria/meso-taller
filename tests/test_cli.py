@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from meso_taller import cli, talleres
+
+from conftest import correr_git
 
 
 @pytest.fixture()
@@ -51,6 +55,39 @@ def test_cerrar_por_cli(correr, repo):
     assert codigo == 0
     assert salida["result"]["cerrado"] is True
     assert talleres.listar(cli._base()) == []
+
+
+def test_entorno_dice_como_probar_sin_correr_nada(correr, repo):
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname = "x"\nrequires-python = ">=3.12"\n', encoding="utf-8")
+    correr_git("add", ".", cwd=repo)
+    correr_git("commit", "-q", "-m", "python", cwd=repo)
+    correr("crear", {"repo": str(repo), "requerimiento": "req-entorno"})
+    codigo, salida = correr("entorno", {"requerimiento": "req-entorno"})
+    assert codigo == 0, salida
+    assert salida["api"] == "taller:entorno"
+    assert salida["result"]["detectado"]["perfil"] == "python312"
+    assert f"{salida['result']['ruta']}:/taller" in salida["result"]["comandos"][0]
+
+
+def test_entorno_sin_stack_declarado_sale_1(correr, repo):
+    correr("crear", {"repo": str(repo), "requerimiento": "req-sin-stack"})
+    codigo, salida = correr("entorno", {"requerimiento": "req-sin-stack"})
+    assert codigo == 1
+    assert salida["code"] == "stack_desconocido"
+
+
+def test_el_pedido_se_lee_en_utf8_aunque_la_consola_no(tmp_path):
+    raiz = Path(__file__).resolve().parents[1]
+    pedido = json.dumps({"repo": str(tmp_path / "año"), "requerimiento": "req-utf8"},
+                        ensure_ascii=False).encode("utf-8")
+    proceso = subprocess.run(
+        [sys.executable, str(raiz / "taller.py"), "crear"], input=pedido, capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0",
+             "MESO_TALLER_BASE": str(tmp_path / "talleres")})
+    salida = json.loads(proceso.stdout.decode("utf-8"))
+    assert salida["code"] == "repo_no_existe"
+    assert "año" in salida["mensaje"]
 
 
 def test_estado_inexistente_sale_1(correr):

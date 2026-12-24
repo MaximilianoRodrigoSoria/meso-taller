@@ -9,11 +9,11 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, entrega, talleres, topes
+from . import __version__, entorno, entrega, talleres, topes
 from .errores import ErrorTaller, ErrorUso
 
 OPERACIONES = ("salud", "crear", "listar", "estado", "cerrar", "entregar",
-               "cerrar-todos")
+               "entorno", "cerrar-todos")
 LIMITE_ENTRADA = 256 * 1024
 BANDERAS = (("forzar", False), ("borrar_rama", False))
 
@@ -92,6 +92,18 @@ def op_entregar(datos: dict) -> dict:
     return entrega.entregar(_base(), _texto(datos, "requerimiento"))
 
 
+def op_entorno(datos: dict) -> dict:
+    """Con qué imagen y qué comandos se prueba el taller. No los corre: eso lo hace quien llama."""
+    fila = talleres.estado(_base(), _texto(datos, "requerimiento"))
+    if not fila["existe"]:
+        raise ErrorTaller("no_existe", f"la carpeta del taller ya no está: {fila['ruta']}")
+    try:
+        plan = entorno.plan(fila["ruta"], fila["ruta"])
+    except entorno.ErrorEntorno as exc:
+        raise ErrorTaller(exc.codigo, str(exc)) from exc
+    return {"requerimiento": fila["requerimiento"], "ruta": fila["ruta"], **plan}
+
+
 def op_cerrar_todos(datos: dict) -> dict:
     return topes.cerrar_todos(_base(), forzar=bool(datos.get("forzar")),
                               borrar_rama=bool(datos.get("borrar_rama")))
@@ -99,6 +111,7 @@ def op_cerrar_todos(datos: dict) -> dict:
 
 HANDLERS = {"salud": op_salud, "crear": op_crear, "listar": op_listar,
             "estado": op_estado, "cerrar": op_cerrar, "entregar": op_entregar,
+            "entorno": op_entorno,
             "cerrar-todos": op_cerrar_todos}
 
 
@@ -112,7 +125,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """Punto de entrada: 0 ok, 1 error de negocio, 2 uso inválido."""
-    for flujo in (sys.stdout, sys.stderr):
+    # El pedido entra por una tubería: en Windows llegaría en cp1252 y rompería los acentos.
+    for flujo in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(flujo, "reconfigure"):
             flujo.reconfigure(encoding="utf-8", errors="replace")
     args = _parser().parse_args(argv)

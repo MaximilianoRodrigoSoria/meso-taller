@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "meso-taller"
-version = "0.1.0"
+version = "0.2.0"
 description = "Taller: entornos efímeros de fabricación con un worktree por requerimiento"
 readme = "README.md"
 requires-python = ">=3.12"

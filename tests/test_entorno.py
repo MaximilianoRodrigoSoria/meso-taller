@@ -122,3 +122,104 @@ def test_el_plan_junta_deteccion_y_comandos(tmp_path):
 def test_sin_java_ni_node_informa_lo_que_hay(monkeypatch):
     monkeypatch.setattr("shutil.which", lambda nombre: None)
     assert entorno.sin_java_ni_node() == {"java": None, "node": None}
+
+
+def pyproject(cuerpo: str = "", requiere: str = ">=3.11") -> dict:
+    return {"pyproject.toml": f'[project]\nname = "x"\nrequires-python = "{requiere}"\n{cuerpo}'}
+
+
+@pytest.mark.parametrize("rango", [
+    ">=3.11", ">=3.12", ">=3.12.4", ">=3.9,<4", ">=3.10, <3.13", "~=3.11", "~=3.12.1",
+    "==3.12.*", ">=3.8,!=3.9.*", ">=3"])
+def test_detecta_python_por_requires_python(tmp_path, rango):
+    detectado = entorno.detectar(repo(tmp_path, pyproject(requiere=rango)))
+    assert detectado == {"perfil": "python312", "version": "3.12",
+                         "evidencia": "pyproject.toml:requires-python"}
+
+
+@pytest.mark.parametrize("rango", [
+    ">=3.13", "<3.12", ">3.12", ">=3.8,<3.12", "~=3.11.2", "==3.11.*", "!=3.12.*", "<=3.12",
+    "cualquiera"])
+def test_un_rango_que_python_312_no_cumple_falla(tmp_path, rango):
+    with pytest.raises(entorno.ErrorEntorno) as exc:
+        entorno.detectar(repo(tmp_path, pyproject(requiere=rango)))
+    assert exc.value.codigo == "version_no_soportada"
+
+
+def test_python_version_manda_sobre_el_rango(tmp_path):
+    repo(tmp_path, {**pyproject(), ".python-version": "# fijada\n3.12.4\n"})
+    assert entorno.detectar(tmp_path)["evidencia"] == ".python-version"
+    (tmp_path / ".python-version").write_text("3.13\n", encoding="utf-8")
+    with pytest.raises(entorno.ErrorEntorno) as exc:
+        entorno.detectar(tmp_path)
+    assert exc.value.codigo == "version_no_soportada"
+
+
+def test_un_pyproject_sin_version_no_adivina(tmp_path):
+    with pytest.raises(entorno.ErrorEntorno) as exc:
+        entorno.detectar(repo(tmp_path, {"pyproject.toml": "[tool.ruff]\nline-length = 100\n"}))
+    assert exc.value.codigo == "stack_desconocido"
+    assert "pyproject.toml" in str(exc.value)
+
+
+def test_un_pyproject_roto_se_dice(tmp_path):
+    with pytest.raises(entorno.ErrorEntorno) as exc:
+        entorno.detectar(repo(tmp_path, {"pyproject.toml": "[project\n"}))
+    assert exc.value.codigo == "pyproject_invalido"
+
+
+def test_node_sigue_mandando_en_un_repo_mixto(tmp_path):
+    assert entorno.detectar(repo(tmp_path, {**pyproject(), ".nvmrc": "20"}))["perfil"] == "node20"
+
+
+def test_python_instala_lo_declarado_y_corre_pytest(tmp_path):
+    repo(tmp_path, pyproject('dependencies = ["cel-python>=0.2"]\n'
+                             '[project.optional-dependencies]\n'
+                             'dev = ["pytest>=8", "cel-python>=0.2"]\ndocs = ["sphinx"]\n'))
+    assert entorno.comando_python(tmp_path) == [
+        "sh", "-c", "python -m pip install --quiet 'cel-python>=0.2' 'pytest>=8' "
+                    "&& python -m pytest"]
+
+
+def test_python_sin_pytest_usa_unittest(tmp_path):
+    repo(tmp_path, {**pyproject(), "requirements.txt": "psycopg>=3\n"})
+    assert entorno.comando_python(tmp_path)[2] == (
+        "python -m pip install --quiet -r requirements.txt && python -m unittest discover")
+
+
+def test_python_con_pytest_configurado_pero_sin_declarar_lo_instala(tmp_path):
+    repo(tmp_path, {**pyproject(), "pytest.ini": "[pytest]\n"})
+    assert entorno.comando_python(tmp_path)[2] == (
+        "python -m pip install --quiet pytest && python -m pytest")
+
+
+def test_python_con_carpeta_src_la_agrega_al_camino(tmp_path):
+    repo(tmp_path, pyproject())
+    (tmp_path / "src").mkdir()
+    assert entorno.comando_python(tmp_path)[2] == "PYTHONPATH=src python -m unittest discover"
+
+
+def test_python_con_dependencias_dinamicas_no_adivina(tmp_path):
+    repo(tmp_path, pyproject('dynamic = ["dependencies"]\n'))
+    with pytest.raises(entorno.ErrorEntorno) as exc:
+        entorno.comando_python(tmp_path)
+    assert exc.value.codigo == "dependencias_dinamicas"
+
+
+def test_el_plan_de_python_no_ensucia_y_usa_el_espejo(tmp_path):
+    repo(tmp_path, {**pyproject(), "pytest.ini": "[pytest]\n"})
+    plan = entorno.plan(tmp_path, tmp_path, {entorno.MIRROR_PYPI: "https://pypi.interno/simple"})
+    orden = plan["comandos"][0]
+    assert plan["solo_docker"] is True
+    assert "meso-taller-python312:latest" in orden
+    assert "meso-taller-pip:/root/.cache/pip" in orden
+    assert "PIP_INDEX_URL=https://pypi.interno/simple" in orden
+    assert "PYTHONDONTWRITEBYTECODE=1" in orden
+    assert "PYTEST_ADDOPTS=-p no:cacheprovider" in orden
+    assert not any("PIP_INDEX_URL" in parte
+                   for parte in entorno.plan(tmp_path, tmp_path, {})["comandos"][0])
+
+
+def test_cada_perfil_tiene_su_dockerfile():
+    carpeta = entorno.Path(__file__).resolve().parents[1] / "docker"
+    assert {ruta.stem for ruta in carpeta.glob("*.Dockerfile")} == set(entorno.PERFILES)
