@@ -11,7 +11,7 @@ contrato dice **qué se puede llamar**, esto dice **qué hay detrás**.
   requerimiento (falla rápido si ya está abierto) y otro por repo (serializa los
   `git worktree`).
 - **Etapa 2 · entorno por stack** (`meso_taller/entorno.py`): detección explícita y perfiles
-  `java17`, `java21` y `node20` con imágenes por perfil, worktree montado en `/taller` y
+  `java17`, `java21`, `node20` y `python312` con imágenes por perfil, worktree montado en `/taller` y
   cachés en volúmenes con nombre. Prueba con las imágenes construidas y humo adentro del
   contenedor (`tests/test_entorno.py`, `tests/test_entorno_docker.py`).
 - **Etapa 3 · servicios** (`meso_taller/servicios.py`): Compose por taller con Postgres y

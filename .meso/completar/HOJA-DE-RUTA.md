@@ -34,7 +34,8 @@ del ecosistema y pushear desde ahí.
    volúmenes con nombre. Prueba: un proyecto Java 17 y uno Node compilan y corren tests en una
    máquina sin Java ni Node. **HECHA (base)** · `tests/test_entorno.py` y
    `tests/test_entorno_docker.py` (imágenes construidas y humo adentro del contenedor). Falta
-   probar un proyecto Gradle de un repo real: eso llega con la etapa 3.
+   probar un proyecto Gradle de un repo real: eso llega con la etapa 3. Perfil `python312` y
+   operación `entorno` sumados el 24/12 (Python primero, decisión del 15/12).
 3. **Servicios:** Compose por taller con base de datos y broker con datos de semilla; Testcontainers
    cuando el proyecto ya lo usa. Prueba: un test de integración contra la base del taller.
    **HECHA (base)** · Compose por requerimiento con puertos deterministas, volumen y salud;

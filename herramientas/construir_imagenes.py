@@ -2,7 +2,7 @@
 """Construye las imágenes de herramientas del taller (una por perfil).
 
 Uso: python herramientas/construir_imagenes.py [perfil ...]
-Sin argumentos construye java17, java21 y node20. No modifica ningún repo ajeno.
+Sin argumentos construye java17, java21, node20 y python312. No modifica ningún repo ajeno.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def construir(perfil: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    perfiles = argv or ["java17", "java21", "node20"]
+    perfiles = argv or ["java17", "java21", "node20", "python312"]
     for perfil in perfiles:
         codigo = construir(perfil)
         if codigo != 0:

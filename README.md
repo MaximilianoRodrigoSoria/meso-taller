@@ -9,7 +9,7 @@ dos requerimientos no se pisen.
 | etapa | estado |
 |---|---|
 | 1 · Worktree con sha y candado por recurso | **completa** |
-| 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · repo real Java pendiente |
+| 2 · Entorno por stack (imagen por perfil, cachés) | **completa (base)** · Java, Node y Python 3.12; repo real Java pendiente |
 | 3 · Servicios (Compose por taller, Testcontainers) | **completa (base)** · Testcontainers demostrado |
 | 4 · Integración (entrega para el publicador) | **completa (base)** · recorrido real con proyecto Python y Postgres en Docker; Java pendiente |
 | 5 · Topes (máximo de talleres, apagado) | **completa** |
@@ -23,7 +23,7 @@ montado; sin agentes adentro, sin push por orden). Lo que sigue se pide en `orde
 
 ```text
 python <MESOPOTAMIA>/tools/modulos.py empaquetar . --salida ..
-python <MESOPOTAMIA>/tools/modulos.py instalar taller-0.1.0.meso
+python <MESOPOTAMIA>/tools/modulos.py instalar taller-0.2.0.meso
 python <MESOPOTAMIA>/tools/modulos.py verificar
 ```
 
@@ -37,13 +37,15 @@ CLI con JSON por stdin y stdout: `python taller.py <operacion>`.
 | `crear` | `{repo, requerimiento, sha?, rama_base?, rama?}` | abre el worktree en el sha y anota el taller |
 | `listar` | `{}` | los talleres anotados, con si la carpeta sigue existiendo |
 | `estado` | `{requerimiento}` | la fila del taller |
+| `entorno` | `{requerimiento}` | con qué imagen y qué comandos de Docker se prueba el taller; no los corre |
 | `cerrar` | `{requerimiento, forzar?, borrar_rama?}` | saca el worktree (y la rama si se pide) y lo desanota |
 | `entregar` | `{requerimiento}` | deja la rama commiteada y la entrega JSON para el publicador |
 | `cerrar-todos` | `{forzar?, borrar_rama?}` | apaga todos los talleres y libera sus lugares |
 
 Configuración por entorno: `MESO_TALLER_BASE` (por omisión `$MESO_HOME/talleres`),
-`MESO_TALLER_LOCK_SEG` (vencimiento de los candados, 300 s por omisión) y `MESO_TALLER_RAMA`
-(prefijo de rama, `taller/{requerimiento}`).
+`MESO_TALLER_LOCK_SEG` (vencimiento de los candados, 300 s por omisión), `MESO_TALLER_RAMA`
+(prefijo de rama, `taller/{requerimiento}`) y `MESO_TALLER_MIRROR_PYPI` (índice de paquetes de
+Python; sin variable, el público).
 
 ## Ejemplo
 

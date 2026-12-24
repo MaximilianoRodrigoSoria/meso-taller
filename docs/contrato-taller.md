@@ -47,6 +47,16 @@ trae `existe` (si la carpeta del worktree sigue ahí).
 Entrada `{"requerimiento": "api-123"}`. Devuelve la fila con `existe`. Si no hay taller:
 `no_existe`.
 
+### `entorno`
+
+Entrada `{"requerimiento": "api-123"}`. Dice en qué entorno se compila y prueba el taller;
+**no corre nada**. Devuelve `requerimiento`, `ruta`, `detectado` (`perfil`, `version`,
+`evidencia`), `comandos` (listas de argumentos, siempre de `docker`), `wrapper` y
+`solo_docker`.
+
+Errores: `no_existe`, `stack_desconocido`, `version_no_soportada`, `gradlew_crlf`,
+`pyproject_invalido`, `dependencias_dinamicas`.
+
 ### `cerrar`
 
 ```json
@@ -86,6 +96,15 @@ integrar. El commit y el push son de la etapa 4, desde el repo del ecosistema.
 - **Detección explícita.** `pom.xml` (`maven.compiler.*`, `java.version`), Gradle (`toolchain`,
   `sourceCompatibility`), `.nvmrc`, `engines.node` y `packageManager`. Sin dato: error
   `stack_desconocido`. Nunca una versión por omisión.
+- **Python 3.12 (`python312`).** La versión sale de `.python-version` (fija) o de
+  `requires-python` en `pyproject.toml` (un rango que la 3.12 tiene que cumplir). Java y Node se
+  miran antes, así que un repo mixto sigue como estaba. El comando instala lo declarado
+  (`requirements.txt`, `requirements-dev.txt`, `dependencies` y los extras `dev`, `test` y
+  `tests`) sin construir el paquete, y corre pytest si el repo lo declara o lo configura; si no,
+  `unittest`. No deja archivos en el worktree, porque `entregar` lo exige limpio. Con
+  dependencias dinámicas y sin `requirements.txt` falla con `dependencias_dinamicas`.
+  `MESO_TALLER_MIRROR_PYPI` cambia el índice de paquetes; va a la vista en el comando, así que
+  no debe llevar credenciales.
 - **`gradlew` del repo.** Se usa el wrapper del repo, no un Gradle de la imagen. Un `gradlew` con
   CRLF se detecta y se rechaza con `gradlew_crlf` (adentro del contenedor falla con `/bin/sh^M`).
 - **Espejos configurables.** `MESO_TALLER_MIRROR_MAVEN` y `MESO_TALLER_MIRROR_NPM`; sin variable,
