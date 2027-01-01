@@ -118,3 +118,5 @@ def test_el_manifiesto_es_coherente():
     assert datos["version"] == cli.__version__
     assert datos["components"][0]["entrada"]["args"] == ["taller.py"]
     assert datos["permissions"] == {"network": False, "filesystem": True}
+    verbos = {cap["verbo"] for cap in datos["capacidades"]}
+    assert {f"taller:{op}" for op in cli.OPERACIONES if op != "salud"} <= verbos

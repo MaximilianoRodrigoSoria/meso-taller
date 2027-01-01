@@ -34,6 +34,9 @@
     { "verbo": "taller:crear", "entrada": "pedido", "salida": "taller" },
     { "verbo": "taller:listar", "entrada": "nada", "salida": "talleres" },
     { "verbo": "taller:entorno", "entrada": "requerimiento", "salida": "entorno" },
-    { "verbo": "taller:cerrar", "entrada": "requerimiento", "salida": "cierre" }
+    { "verbo": "taller:estado", "entrada": "requerimiento", "salida": "estado" },
+    { "verbo": "taller:cerrar", "entrada": "requerimiento", "salida": "cierre" },
+    { "verbo": "taller:entregar", "entrada": "requerimiento", "salida": "entrega" },
+    { "verbo": "taller:cerrar-todos", "entrada": "opcional", "salida": "cierre" }
   ]
 }
